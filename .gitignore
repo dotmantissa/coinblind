@@ -1,8 +1,12 @@
 /TASKS.md
 node_modules/
 .next/
+.vercel/
 coverage/
 .vitest/
+.DS_Store
 .env
 .env.*
 !.env.example
+.vercel
+.env*
