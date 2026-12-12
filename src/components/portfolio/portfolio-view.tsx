@@ -25,17 +25,17 @@ export function PortfolioView({
 
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Scored holdings</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em]">Where the exit gets crowded</h2>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Token results</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em]">Holdings by exit risk</h2>
         </div>
         <p className="hidden max-w-xs text-right text-xs leading-5 text-muted sm:block">
-          Sorted by estimated exposure. Only the top holdings by value are deep-scored to keep the read fast.
+          Sorted by exit-risk score. The highest-value holdings are analyzed first to keep the report fast.
         </p>
       </div>
 
       {data.holdings.length === 0 ? (
         <div className="rounded-sm border border-line bg-white/70 p-8 text-center">
-          <p className="text-sm font-semibold">No scoreable holdings found.</p>
+          <p className="text-sm font-semibold">No holdings could be analyzed.</p>
           <p className="mt-2 text-sm text-muted">The wallet may only hold native assets, stablecoins, or tokens with no usable market data.</p>
         </div>
       ) : (
@@ -53,9 +53,9 @@ export function PortfolioView({
 
       {data.warnings.length > 0 && (
         <div className="rounded-sm border border-warning/20 bg-warning/5 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-warning">Coverage notes</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-warning">Data gaps</p>
           <ul className="mt-2 space-y-1 text-xs leading-5 text-ink/70">
-            {data.warnings.slice(0, 4).map((warning) => <li key={warning}>• {warning}</li>)}
+            {data.warnings.slice(0, 4).map((warning) => <li key={warning}>- {warning}</li>)}
           </ul>
         </div>
       )}
@@ -63,7 +63,7 @@ export function PortfolioView({
       {data.unscored.length > 0 && (
         <details className="rounded-sm border border-line bg-white/60 p-4">
           <summary className="cursor-pointer list-none text-sm font-semibold">
-            Not scored <span className="ml-2 font-mono text-xs text-muted">{data.unscored.length}</span>
+            Not analyzed <span className="ml-2 font-mono text-xs text-muted">{data.unscored.length}</span>
           </summary>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {visibleUnscored.map((holding) => (
@@ -78,14 +78,14 @@ export function PortfolioView({
             ))}
           </div>
           {data.unscored.length > visibleUnscored.length && (
-            <p className="mt-3 text-[10px] text-muted">Showing the first {visibleUnscored.length} unscored holdings.</p>
+            <p className="mt-3 text-[10px] text-muted">Showing the first {visibleUnscored.length} holdings outside the analysis set.</p>
           )}
         </details>
       )}
 
       <EvidenceDrawer
         open={Boolean(evidenceHolding)}
-        title={`${evidenceHolding?.symbol ?? "Token"} evidence trail`}
+        title={`${evidenceHolding?.symbol ?? "Token"} API sources`}
         evidence={evidenceHolding?.evidence ?? []}
         onClose={() => setEvidenceHolding(null)}
       />

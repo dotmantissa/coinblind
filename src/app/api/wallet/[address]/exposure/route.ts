@@ -25,6 +25,6 @@ export async function GET(request: Request, { params }: { params: { address: str
     const portfolio = await buildPortfolioExposure(address);
     return NextResponse.json(portfolio, { headers: noStoreHeaders() });
   } catch (error) {
-    return apiError(error, "Could not calculate exit exposure for this wallet.");
+    return apiError(error, "Could not calculate exit risk for this wallet.");
   }
 }

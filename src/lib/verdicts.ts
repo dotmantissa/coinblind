@@ -5,32 +5,32 @@ export const VERDICT_META: Record<
   { label: string; short: string; tone: string; bar: string; description: string }
 > = {
   high: {
-    label: "High exit exposure",
+    label: "High exit risk",
     short: "High",
     tone: "border-danger/20 bg-danger/10 text-danger",
     bar: "bg-danger",
-    description: "Your position is large relative to visible depth and the surrounding evidence points to a crowded exit.",
+    description: "The position is large relative to visible pool depth and other exit signals are elevated.",
   },
   mixed: {
     label: "Mixed exit risk",
     short: "Mixed",
     tone: "border-warning/25 bg-warning/10 text-warning",
     bar: "bg-warning",
-    description: "Some exit signals are elevated, but the evidence is not strong enough for a high-exposure verdict.",
+    description: "Some exit signals are elevated, but not enough to support a high-risk result.",
   },
   low: {
-    label: "No strong exit signal",
+    label: "Low exit risk",
     short: "Low",
     tone: "border-safe/20 bg-safe/10 text-safe",
     bar: "bg-safe",
-    description: "The visible evidence does not show a strong exit-liquidity pattern.",
+    description: "The available data does not show a strong exit-risk pattern.",
   },
   insufficient: {
     label: "Not enough data",
     short: "Unknown",
     tone: "border-line bg-black/[0.035] text-muted",
     bar: "bg-muted",
-    description: "The system cannot make a confident call from the available data.",
+    description: "There is not enough usable data to produce a reliable result.",
   },
 };
 

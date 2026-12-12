@@ -32,8 +32,8 @@ export function HoldingCard({
           </div>
         </div>
         <div className="text-right">
-          <p className="font-mono text-2xl font-medium tracking-[-0.06em]">{holding.score.score ?? "—"}</p>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">exposure</p>
+          <p className="font-mono text-2xl font-medium tracking-[-0.06em]">{holding.score.score ?? "N/A"}</p>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">exit risk</p>
         </div>
       </div>
 
@@ -54,7 +54,7 @@ export function HoldingCard({
             </span>
           ))
         ) : (
-          <span className="rounded-full bg-black/[0.035] px-2.5 py-1 text-[10px] text-muted">Sparse data</span>
+          <span className="rounded-full bg-black/[0.035] px-2.5 py-1 text-[10px] text-muted">Limited data</span>
         )}
       </div>
 
@@ -67,7 +67,7 @@ export function HoldingCard({
           <button
             onClick={() => onEvidence(holding)}
             className="inline-flex size-8 items-center justify-center rounded-full border border-line text-muted transition hover:border-ink/25 hover:bg-paper hover:text-ink"
-            aria-label={`View evidence for ${holding.symbol}`}
+            aria-label={`View API sources for ${holding.symbol}`}
           >
             <Database className="size-3.5" />
           </button>
@@ -75,7 +75,7 @@ export function HoldingCard({
             onClick={() => onInspect(holding)}
             className="inline-flex h-8 items-center gap-1 rounded-full bg-ink px-3 text-[10px] font-semibold text-white transition hover:bg-ink/85"
           >
-            Inspect
+            Details
             <ChevronRight className="size-3" />
           </button>
         </div>
@@ -84,7 +84,7 @@ export function HoldingCard({
       {holding.warnings.length > 0 && (
         <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-4 text-muted">
           <ShieldAlert className="mt-0.5 size-3 shrink-0" />
-          Some layers are unavailable. Inspect for coverage details.
+          Some data is missing. Open the token report for details.
         </p>
       )}
 

@@ -39,7 +39,7 @@ const liquidityEvents: LiquidityEvent[] = [
 ];
 
 describe("scoreToken", () => {
-  it("returns a high-exposure verdict when depth, winners, liquidity, and holders all point the same way", () => {
+  it("returns a high-risk verdict when depth, winners, liquidity, and holders all point the same way", () => {
     const score = scoreToken({
       holdingValueUsd: 10_000,
       poolLiquidityUsd: 100_000,

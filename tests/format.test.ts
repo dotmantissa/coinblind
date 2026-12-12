@@ -9,7 +9,7 @@ describe("formatCompactUsd", () => {
 
   it("uses compact notation for larger values", () => {
     expect(formatCompactUsd(78_400)).toBe("$78.4K");
-    expect(formatCompactUsd(null)).toBe("—");
+    expect(formatCompactUsd(null)).toBe("N/A");
   });
 });
 

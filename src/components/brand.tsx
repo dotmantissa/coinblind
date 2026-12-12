@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { LogoMark } from "@/components/logo-mark";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="group inline-flex items-center gap-3">
-      <span className="flex size-8 items-center justify-center rounded-sm bg-ink text-xs font-semibold tracking-[-0.04em] text-lime">
-        EL
-      </span>
+      <LogoMark className="size-8 shrink-0" />
       <span className="flex flex-col leading-none">
         <span className={compact ? "text-sm font-semibold tracking-[-0.03em]" : "text-lg font-semibold tracking-[-0.04em]"}>
-          Exit Liquidity
+          Coinblind
         </span>
         {!compact && (
           <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-            Solana exit exposure
+            Solana wallet analysis
           </span>
         )}
       </span>

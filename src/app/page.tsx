@@ -10,7 +10,6 @@ import {
   LockKeyhole,
   Radar,
   ShieldCheck,
-  Sparkles,
   Wallet,
 } from "lucide-react";
 import type { PortfolioResponse, ScoredHolding } from "@/lib/types/product";
@@ -19,7 +18,7 @@ import { isSolanaAddress } from "@/lib/validation";
 import { Brand } from "@/components/brand";
 import { WalletEntry } from "@/components/wallet-entry";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
-import { AutopsyPanel } from "@/components/autopsy/autopsy-panel";
+import { TokenReportPanel } from "@/components/token/token-report-panel";
 import { ShareCard } from "@/components/share/share-card";
 
 const SAMPLE_WALLET = "HLneoeGwK8guET3bqt7PbdidbnNYTMj7n3S6Bb6juez7";
@@ -76,11 +75,11 @@ export default function HomePage() {
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Wallet report</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Exit exposure</h1>
+              <h1 className="mt-1 text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Exit risk</h1>
             </div>
             <div className="text-right">
               <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Address</p>
-              <p className="mt-1 font-mono text-[10px] text-ink/70">{address.slice(0, 5)}…{address.slice(-5)}</p>
+              <p className="mt-1 font-mono text-[10px] text-ink/70">{address.slice(0, 5)}...{address.slice(-5)}</p>
             </div>
           </div>
 
@@ -93,11 +92,11 @@ export default function HomePage() {
       <footer className="mx-auto max-w-6xl px-5 pb-8 pt-10 sm:px-6">
         <div className="flex flex-col gap-3 border-t border-line pt-5 text-[10px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>Data by CoinGecko API. Onchain reads are public and read-only.</p>
-          <p className="font-mono uppercase tracking-[0.12em]">Built for Long Tail · Solana</p>
+          <p className="font-mono uppercase tracking-[0.12em]">Built for the Solana Long Tail hackathon</p>
         </div>
       </footer>
 
-      <AutopsyPanel holding={inspected} onClose={() => setInspected(null)} />
+      <TokenReportPanel holding={inspected} onClose={() => setInspected(null)} />
       {data && <ShareCard open={shareOpen} data={data} onClose={() => setShareOpen(false)} />}
     </main>
   );
@@ -110,25 +109,25 @@ function Landing({ onAddress }: { onAddress: (address: string) => void }) {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/50 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
             <span className="size-1.5 rounded-full bg-lime" />
-            Solana wallet intelligence
+            Solana wallet analysis
           </div>
           <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.065em] sm:text-7xl">
-            See who already sold before you try to.
+            See who sold before you did.
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg">
-            Exit Liquidity measures how much of your portfolio sits behind crowded exits, thin visible liquidity, and profitable wallets that have already sold.
+            Coinblind checks a Solana wallet for large positions relative to pool depth, heavy selling by profitable wallets, and changes in supported pool liquidity.
           </p>
           <div className="mt-7 flex flex-wrap gap-2">
-            <Feature icon={<Radar className="size-3.5" />} label="Bag share vs pool depth" />
-            <Feature icon={<BarChart3 className="size-3.5" />} label="Winner sell-through" />
-            <Feature icon={<Droplets className="size-3.5" />} label="Liquidity drain" />
+            <Feature icon={<Radar className="size-3.5" />} label="Pool depth" />
+            <Feature icon={<BarChart3 className="size-3.5" />} label="Wallet selling" />
+            <Feature icon={<Droplets className="size-3.5" />} label="Liquidity changes" />
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button onClick={() => onAddress(SAMPLE_WALLET)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white/70 px-4 text-xs font-semibold text-ink transition hover:border-ink/25 hover:bg-white">
-              <Sparkles className="size-3.5" />
-              Try a high-exposure sample
+              <ArrowRight className="size-3.5" />
+              Open a sample report
             </button>
-            <span className="text-[11px] text-muted">No signature. No transaction. No custody.</span>
+            <span className="text-[11px] text-muted">Read-only. No signature or transaction.</span>
           </div>
         </div>
         <div className="relative">
@@ -148,25 +147,25 @@ function Landing({ onAddress }: { onAddress: (address: string) => void }) {
 
       <section className="border-y border-line bg-white/35">
         <div className="mx-auto grid max-w-6xl gap-0 px-5 sm:px-6 md:grid-cols-3">
-          <Principle number="01" title="Depth first" body="Position size is compared with visible top-pool liquidity, not a vague risk score." />
-          <Principle number="02" title="Evidence, not vibes" body="Every verdict opens to the CoinGecko endpoints behind it, including missing coverage." />
-          <Principle number="03" title="Honest uncertainty" body="Low-confidence calls are gray. The app would rather say “not enough data” than invent a safe verdict." />
+          <Principle number="01" title="Pool depth" body="Position value is compared with the visible liquidity in the token's top pools." />
+          <Principle number="02" title="Wallet selling" body="Coinblind reads the wallets with the highest realized profit and measures how much they sold." />
+          <Principle number="03" title="Data limits" body="When data is missing, confidence is lowered and the report explains what was not available." />
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">One question</p>
-            <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Who is left to buy your bag?</h2>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Scoring inputs</p>
+            <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">What Coinblind measures</h2>
           </div>
           <ShieldCheck className="hidden size-10 text-ink/20 sm:block" />
         </div>
         <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Measure icon={<Wallet className="size-4" />} title="Bag share" body="How large each holding is relative to visible pool depth." />
-          <Measure icon={<BarChart3 className="size-4" />} title="Winner sell-through" body="How much the top profitable wallets have sold relative to what they bought." />
-          <Measure icon={<Droplets className="size-4" />} title="Liquidity drain" body="Whether supported pools are losing more liquidity than they are gaining." />
-          <Measure icon={<Database className="size-4" />} title="Coverage" body="Counts, nulls, and unsupported layers stay visible, not hidden behind a score." />
+          <Measure icon={<Wallet className="size-4" />} title="Position share" body="How large each holding is relative to visible pool depth." />
+          <Measure icon={<BarChart3 className="size-4" />} title="Wallet selling" body="How much the most profitable wallets sold relative to what they bought." />
+          <Measure icon={<Droplets className="size-4" />} title="Liquidity changes" body="Whether supported pools are losing more liquidity than they are gaining." />
+          <Measure icon={<Database className="size-4" />} title="Data gaps" body="Missing and unsupported data is listed in the report." />
         </div>
       </section>
     </>

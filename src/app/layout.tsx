@@ -7,13 +7,13 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Exit Liquidity — Solana wallet exit exposure",
+  title: "Coinblind | Solana wallet exit risk",
   description:
-    "See whether your Solana holdings are exposed to tokens whose top profitable wallets have already sold and whose pools may be too thin to exit.",
+    "Check a Solana wallet for tokens with thin liquidity and heavy selling by profitable wallets.",
   openGraph: {
-    title: "Exit Liquidity",
+    title: "Coinblind",
     description:
-      "See who already sold before you try to. A Solana wallet exit-exposure check powered by CoinGecko API.",
+      "See who sold before you did. A read-only Solana wallet report powered by CoinGecko API.",
     type: "website",
   },
 };

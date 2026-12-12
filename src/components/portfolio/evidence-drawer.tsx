@@ -40,7 +40,7 @@ export function EvidenceDrawer({
       <div className="relative max-h-[88vh] w-full max-w-2xl overflow-hidden rounded-t-xl border border-line bg-paper shadow-2xl sm:rounded-xl">
         <div className="flex items-start justify-between border-b border-line px-5 py-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Evidence trail</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">API evidence</p>
             <h2 className="mt-1 text-lg font-semibold tracking-[-0.03em]">{title}</h2>
           </div>
           <button onClick={onClose} className="rounded-full border border-line p-2 text-muted transition hover:bg-white hover:text-ink" aria-label="Close">

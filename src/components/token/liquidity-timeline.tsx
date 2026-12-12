@@ -26,8 +26,8 @@ export function LiquidityTimeline({ events }: { events: LiquidityEvent[] | null 
             </div>
           </div>
           <div className="text-right">
-            <p className={`font-mono text-xs font-semibold ${event.kind === "remove" ? "text-danger" : "text-safe"}`}>{event.kind === "remove" ? "−" : "+"}{formatCompactUsd(event.volumeUsd)}</p>
-            <p className="mt-0.5 font-mono text-[9px] text-muted/70">{event.txHash.slice(0, 8)}…</p>
+            <p className={`font-mono text-xs font-semibold ${event.kind === "remove" ? "text-danger" : "text-safe"}`}>{event.kind === "remove" ? "-" : "+"}{formatCompactUsd(event.volumeUsd)}</p>
+            <p className="mt-0.5 font-mono text-[9px] text-muted/70">{event.txHash.slice(0, 8)}...</p>
           </div>
         </div>
       ))}

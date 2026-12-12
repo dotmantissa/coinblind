@@ -6,6 +6,7 @@ import type { PortfolioResponse } from "@/lib/types/product";
 import { cn } from "@/lib/format";
 import { VERDICT_META } from "@/lib/verdicts";
 import { ConfidenceBadge } from "@/components/portfolio/confidence-badge";
+import { LogoMark } from "@/components/logo-mark";
 
 export function ShareCard({ open, data, onClose }: { open: boolean; data: PortfolioResponse; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -22,7 +23,7 @@ export function ShareCard({ open, data, onClose }: { open: boolean; data: Portfo
 
   if (!open) return null;
 
-  const summary = `My Solana Exit Exposure is ${data.exitExposure ?? "—"}/100. Top offender: ${top?.symbol ?? "none"} — ${top?.score.summary ?? "No scored holdings"}. Checked with Exit Liquidity, data by CoinGecko API.`;
+  const summary = `My Coinblind exit risk is ${data.exitExposure ?? "N/A"}/100. Highest-risk holding: ${top?.symbol ?? "none"}. ${top?.score.summary ?? "No holdings were analyzed."} Data by CoinGecko API.`;
 
   async function copy() {
     await navigator.clipboard?.writeText(summary);
@@ -32,7 +33,7 @@ export function ShareCard({ open, data, onClose }: { open: boolean; data: Portfo
 
   async function share() {
     if (navigator.share) {
-      await navigator.share({ title: "My Exit Exposure", text: summary });
+      await navigator.share({ title: "My Coinblind report", text: summary });
       return;
     }
     await copy();
@@ -46,23 +47,23 @@ export function ShareCard({ open, data, onClose }: { open: boolean; data: Portfo
           <div className="bg-ink p-6 text-paper">
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/45">Exit Liquidity</p>
-                <p className="mt-2 text-sm font-medium text-paper/75">My wallet exit exposure</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/45">Coinblind</p>
+                <p className="mt-2 text-sm font-medium text-paper/75">Wallet exit risk</p>
               </div>
-              <div className="flex size-9 items-center justify-center rounded-full bg-lime text-xs font-bold text-ink">EL</div>
+              <LogoMark framed={false} className="size-10 text-lime" />
             </div>
             <div className="mt-6 flex items-end gap-2">
-              <p className="font-mono text-7xl font-medium tracking-[-0.1em] text-lime">{data.exitExposure ?? "—"}</p>
+              <p className="font-mono text-7xl font-medium tracking-[-0.1em] text-lime">{data.exitExposure ?? "N/A"}</p>
               <span className="mb-3 font-mono text-xs text-paper/40">/ 100</span>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <ConfidenceBadge confidence={data.confidence} className="border-paper/20 bg-paper/10 text-paper/70" />
-              {top && <span className={cn("rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em]", verdict.tone)}>{top.symbol} · {verdict.short}</span>}
+              {top && <span className={cn("rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em]", verdict.tone)}>{top.symbol} / {verdict.short}</span>}
             </div>
-            <p className="mt-5 text-sm leading-6 text-paper/70">{top?.score.summary ?? "No scoreable holdings were found."}</p>
+            <p className="mt-5 text-sm leading-6 text-paper/70">{top?.score.summary ?? "No holdings could be analyzed."}</p>
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-4">
-            <p className="font-mono text-[10px] text-muted">Data by CoinGecko API · No wallet address shared</p>
+            <p className="font-mono text-[10px] text-muted">Data by CoinGecko API. Wallet address not shared.</p>
             <button onClick={onClose} className="flex size-8 items-center justify-center rounded-full border border-line text-muted hover:text-ink" aria-label="Close">
               <X className="size-4" />
             </button>

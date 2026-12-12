@@ -20,7 +20,7 @@ export function RecentSells({ trades }: { trades: TradeMarker[] | null }) {
           <div className="flex min-w-0 items-center gap-2">
             <ArrowDownRight className="size-3.5 shrink-0 text-danger" />
             <div className="min-w-0">
-              <p className="font-mono text-[11px] font-semibold">{sell.wallet.slice(0, 4)}…{sell.wallet.slice(-4)}</p>
+              <p className="font-mono text-[11px] font-semibold">{sell.wallet.slice(0, 4)}...{sell.wallet.slice(-4)}</p>
               <p className="mt-0.5 text-[9px] text-muted">{formatDate(sell.timestamp)}</p>
             </div>
           </div>

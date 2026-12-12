@@ -15,7 +15,7 @@ export async function GET(request: Request, { params }: { params: { address: str
     return NextResponse.json({ error: "INVALID_ADDRESS", message: "Enter a valid Solana token address." }, { status: 400 });
   }
 
-  const limit = rateLimit(request, "token-autopsy", 30);
+  const limit = rateLimit(request, "token-report", 30);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "RATE_LIMITED", message: "Too many requests. Try again in a minute." },
@@ -39,7 +39,7 @@ export async function GET(request: Request, { params }: { params: { address: str
       : null;
 
   try {
-    const data = await getTokenExitData(address, { includeAutopsy: true, tokenInfo });
+    const data = await getTokenExitData(address, { includeReport: true, tokenInfo });
     const score = scoreToken({
       holdingValueUsd,
       poolLiquidityUsd: data.poolLiquidityUsd,
@@ -52,6 +52,6 @@ export async function GET(request: Request, { params }: { params: { address: str
     });
     return NextResponse.json({ ...data, score, holdingValueUsd }, { headers: noStoreHeaders() });
   } catch (error) {
-    return apiError(error, "Could not load the token autopsy.");
+    return apiError(error, "Could not load the token report.");
   }
 }

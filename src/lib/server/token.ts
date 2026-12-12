@@ -38,7 +38,7 @@ export interface TokenInfoInput {
 }
 
 export interface TokenExitOptions {
-  includeAutopsy?: boolean;
+  includeReport?: boolean;
   tokenInfo?: TokenInfoInput | null;
 }
 
@@ -151,7 +151,7 @@ export async function getTokenExitData(
   let priceHistory: OhlcvPoint[] | null = null;
   let trades: TradeMarker[] | null = null;
 
-  if (options.includeAutopsy) {
+  if (options.includeReport) {
     const [holdersResult, ohlcvResult, tradesResult] = await Promise.allSettled([
       cgGet<CgHoldersChartResponse>(
         `/onchain/networks/solana/tokens/${encoded}/holders_chart?days=30`,

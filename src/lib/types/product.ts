@@ -196,7 +196,7 @@ export interface PortfolioResponse {
   fetchedAt: string;
 }
 
-export interface AutopsyResponse extends TokenExitData {
+export interface TokenReportResponse extends TokenExitData {
   score: TokenScore;
   holdingValueUsd: number | null;
 }

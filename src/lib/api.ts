@@ -7,7 +7,7 @@ export async function fetcher<T>(url: string): Promise<T> {
   return body as T;
 }
 
-export function tokenAutopsyUrl(token: {
+export function tokenReportUrl(token: {
   address: string;
   name: string;
   symbol: string;
@@ -20,5 +20,5 @@ export function tokenAutopsyUrl(token: {
   if (token.valueUsd !== null && token.valueUsd !== undefined) {
     params.set("valueUsd", String(token.valueUsd));
   }
-  return `/api/token/${encodeURIComponent(token.address)}/autopsy?${params.toString()}`;
+  return `/api/token/${encodeURIComponent(token.address)}/report?${params.toString()}`;
 }

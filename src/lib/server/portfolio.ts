@@ -95,11 +95,11 @@ export async function buildPortfolioExposure(address: string): Promise<Portfolio
   const unscored: UnscoredHolding[] = [];
   for (const holding of portfolio.holdings) {
     if (holding.isNative) {
-      unscored.push({ ...holding, reason: "Native asset — not scored for exit exposure." });
+      unscored.push({ ...holding, reason: "Native asset: not scored for exit risk." });
     } else if (holding.isWrappedNative) {
-      unscored.push({ ...holding, reason: "Wrapped native asset — top-trader data is unsupported." });
+      unscored.push({ ...holding, reason: "Wrapped native asset: top-trader data is unavailable." });
     } else if (holding.isStablecoin) {
-      unscored.push({ ...holding, reason: "Stablecoin — excluded from exit-exposure scoring." });
+      unscored.push({ ...holding, reason: "Stablecoin: excluded from exit-risk scoring." });
     } else if (!scoreable(holding)) {
       unscored.push({ ...holding, reason: "No usable USD holding value." });
     } else if (!scoreableHoldings.slice(0, SCORED_HOLDINGS_LIMIT).some((item) => item.address === holding.address)) {

@@ -89,7 +89,7 @@ export function WalletEntry({
 
       {connected && (
         <p className="mt-3 font-mono text-[11px] text-muted">
-          Connected: {publicKey?.toBase58().slice(0, 4)}…{publicKey?.toBase58().slice(-4)}
+          Connected: {publicKey?.toBase58().slice(0, 4)}...{publicKey?.toBase58().slice(-4)}
         </p>
       )}
       {error && <p className="mt-3 text-xs font-medium text-danger">{error}</p>}
