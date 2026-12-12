@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import useSWR from "swr";
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { PortfolioResponse, ScoredHolding } from "@/lib/types/product";
 import { fetcher } from "@/lib/api";
+import { isSolanaAddress } from "@/lib/validation";
 import { Brand } from "@/components/brand";
 import { WalletEntry } from "@/components/wallet-entry";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
@@ -32,6 +33,11 @@ export default function HomePage() {
     fetcher,
     { revalidateOnFocus: false, shouldRetryOnError: false },
   );
+
+  useEffect(() => {
+    const wallet = new URLSearchParams(window.location.search).get("wallet")?.trim();
+    if (wallet && isSolanaAddress(wallet)) setAddress(wallet);
+  }, []);
 
   const handleAddress = useCallback((next: string) => {
     setAddress(next);
