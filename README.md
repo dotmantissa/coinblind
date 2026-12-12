@@ -206,7 +206,7 @@ Add the key to the Vercel server environment, not as a public or client variable
 ```text
 src/
   app/                 Next.js App Router pages, icon, and API routes
-  components/          Brand, wallet, portfolio, token report, evidence, and share UI
+  components/          Animated background, brand, wallet, portfolio, token report, evidence, and share UI
   lib/
     server/            Server-only CoinGecko client, normalizers, cache, and routes
     scoring/           Transparent exit risk model
@@ -214,7 +214,6 @@ src/
     api.ts             Browser-side fetcher and token report URL builder
     format.ts          Display helpers, including precise small-token values
 tests/                 Unit tests for scoring, normalization, and formatting
-public/                Transparent SVG brand and background assets
 docs/screenshots/      Product screenshots used by this README
 .github/workflows/     CI verification
 ```

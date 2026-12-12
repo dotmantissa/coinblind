@@ -29,19 +29,30 @@ body {
   color: var(--ink);
 }
 
-body::before {
-  position: fixed;
-  z-index: 0;
-  inset: 0;
-  content: "";
-  pointer-events: none;
-  background: url("/coinblind-pattern.svg") center / cover no-repeat;
-  opacity: 0.12;
+.pattern-tile {
+  fill: var(--ink);
+  fill-opacity: 0.07;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 140ms ease,
+    fill-opacity 140ms ease,
+    opacity 320ms ease,
+    transform 320ms ease,
+    filter 140ms ease;
 }
 
-body > * {
-  position: relative;
-  z-index: 1;
+.pattern-tile.is-hidden {
+  opacity: 0;
+  transform: scale(0.22);
+}
+
+.pattern-tile.is-active {
+  fill: var(--lime);
+  fill-opacity: 1;
+  opacity: 1;
+  transform: none;
+  filter: drop-shadow(0 0 5px rgba(185, 255, 66, 0.45));
 }
 
 ::selection {
