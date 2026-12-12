@@ -1,33 +1,33 @@
-# Exit Liquidity
+# Coinblind
 
-**See who already sold before you try to.**
+**See who sold before you did.**
 
-Exit Liquidity is a read-only Solana wallet analysis tool that answers a narrow question: *how crowded is the exit from the tokens I hold?* It compares each position with visible pool depth, measures how much the top profitable wallets have sold, checks whether supported pools are losing liquidity, and opens a token-level Autopsy with the evidence behind every verdict.
+Coinblind is a read-only Solana wallet analysis tool. It checks whether the tokens in a wallet are large relative to visible pool depth, whether the most profitable traders have sold, and whether supported pools are losing liquidity. Each result includes the underlying CoinGecko API evidence.
 
-[Live demo](https://coinblind.vercel.app) · [Source](https://github.com/dotmantissa/coinblind) · Built for the **CoinGecko API × Solana Long Tail Hackathon**, Consumer Apps track.
+[Live demo](https://coinblind.vercel.app) | [Source](https://github.com/dotmantissa/coinblind) | Built for the **CoinGecko API x Solana Long Tail Hackathon**, Consumer Apps track.
 
-![Wallet exit-exposure report](docs/screenshots/portfolio.png)
+![Wallet exit risk report](docs/screenshots/portfolio.png)
 
 ## What It Does
 
 The product has two connected views:
 
-1. **Wallet report.** A Solana address is read through the CoinGecko wallet-balances API. Native SOL, wrapped SOL, stablecoins, and holdings without a usable USD value are separated from the scored set. Up to eight non-stable holdings by value are deep-scored. Each card shows a verdict, confidence, score, concise explanation, and evidence access.
-2. **Token Autopsy.** Selecting a holding loads its price history, holder count, supported liquidity events, large recent sells, top profitable wallets, and the full signal ledger. The Autopsy uses more API calls and loads only on demand.
+1. **Wallet report.** A Solana address is read through the CoinGecko wallet-balances API. Native SOL, wrapped SOL, stablecoins, and holdings without a usable USD value are separated from the scored set. Up to eight non-stable holdings by value are scored. Each card shows a verdict, confidence, score, explanation, and API evidence.
+2. **Token report.** Selecting a holding loads its price history, holder count, supported liquidity events, large recent sells, top profitable wallets, and the full score breakdown. This view uses more API calls and loads only on demand.
 
 The share card copies a short summary without including the wallet address. No transaction is constructed, no signature is requested, and no wallet connection is required to paste an address.
 
 ## Screenshots
 
-| Landing | Token Autopsy |
+| Landing | Token report |
 | --- | --- |
-| ![Landing page](docs/screenshots/landing.png) | ![PENGUIN token autopsy](docs/screenshots/autopsy.png) |
+| ![Landing page](docs/screenshots/landing.png) | ![PENGUIN token report](docs/screenshots/token-report.png) |
 
-| Share card | High-exposure result |
+| Share card | Wallet result |
 | --- | --- |
 | ![Share card](docs/screenshots/share-card.png) | ![Wallet result](docs/screenshots/portfolio.png) |
 
-The screenshots use live CoinGecko data. The sample button in the app loads a public wallet with a verified high-exposure holding; the screenshot values can change as onchain data changes.
+The screenshots use live CoinGecko data. The sample button in the app loads a public wallet with a verified high-risk holding. The values can change as onchain data changes.
 
 ## Architecture
 
@@ -41,11 +41,11 @@ flowchart LR
   C -->|x-cg-pro-api-key| G[CoinGecko Pro API]
   G -->|balances, traders, pools, PnL| C
   C --> D[Normalizers]
-  D --> S[Exit-exposure scorer]
+  D --> S[Exit risk scorer]
   S --> U
 ```
 
-The API key is read only by server modules marked `server-only`. Client components receive normalized product data, never the key or raw upstream request configuration. API evidence records expose the CoinGecko path, fetch timestamp, and whether the copy came from cache.
+The API key is read only by server modules marked `server-only`. Client components receive normalized product data, never the key or raw upstream request configuration. Evidence records expose the CoinGecko path, fetch timestamp, and whether the response came from cache.
 
 ### Request Flow
 
@@ -54,14 +54,14 @@ The API key is read only by server modules marked `server-only`. Client componen
 3. The server fetches Solana balances and wallet PnL concurrently.
 4. Up to eight eligible holdings are scored with bounded concurrency (`3` tokens at a time).
 5. For each selected token, the server fetches top traders, pools, and supported liquidity events concurrently.
-6. The scorer re-normalizes weights over the signals that actually have data, calculates a confidence label, and returns a verdict.
-7. The Autopsy route fetches holder history, daily OHLCV, and recent trades when the user opens a token.
+6. The scorer re-normalizes weights over the signals that have data, calculates a confidence label, and returns a verdict.
+7. The token report route fetches holder history, daily OHLCV, and recent trades when the user opens a token.
 
-Repeated upstream requests use an in-process TTL cache. The client also opts out of browser response caching for the API routes. `next` fetch revalidation is configured per endpoint as a second layer for deployments that support it.
+Repeated upstream requests use an in-process TTL cache. The client opts out of browser response caching for the API routes. Next.js fetch revalidation is configured per endpoint as a second cache layer.
 
 ## CoinGecko API Usage
 
-The CoinGecko API is the sole source of wallet, token, trader, liquidity, holder, and price data. The application does not use a bundled fixture that pretends to be live data.
+The CoinGecko API is the sole source of wallet, token, trader, liquidity, holder, and price data. The application does not use a bundled fixture that presents invented data as live data.
 
 | Purpose | Endpoint |
 | --- | --- |
@@ -75,62 +75,62 @@ The CoinGecko API is the sole source of wallet, token, trader, liquidity, holder
 | Large recent trades | `/onchain/networks/solana/tokens/{address}/trades?trading_period=30d&trade_volume_in_usd_greater_than=1000&per_page=300` |
 | Token metadata fallback | `/onchain/networks/solana/tokens/{address}/info` |
 
-`top_traders` is a beta endpoint. It is generally limited to tokens created after 1 September 2023 and may return null fields. The implementation filters for usable positive-PnL traders and reports missing coverage rather than treating nulls as zero.
+`top_traders` is a beta endpoint. It is generally limited to tokens created after 1 September 2023 and may return null fields. The implementation filters for usable positive-PnL traders and reports missing coverage instead of treating nulls as zero.
 
-Liquidity events are only requested for PumpSwap and Meteora DAMM v2 pools. Other DEX pools remain visible in the pool count, but the liquidity-event layer is explicitly marked unavailable.
+Liquidity events are requested only for PumpSwap and Meteora DAMM v2 pools. Other DEX pools remain visible in the pool count, but the liquidity-event layer is marked unavailable.
 
 ## Scoring Model
 
-The score measures **exit exposure**, not price direction or contract safety. Signals are normalized to 0–100 risk, then combined with these base weights:
+The score measures **exit risk**, not price direction or contract safety. Signals are normalized to a 0-100 risk score, then combined with these base weights:
 
 | Signal | Base weight | Calculation |
 | --- | ---: | --- |
-| Bag share | 35% | `holdingValueUsd / sum(top five visible pool reserves)` |
+| Position share | 35% | `holdingValueUsd / sum(top five visible pool reserves)` |
 | Winner sell-through | 30% | Positive-realized-PnL-weighted `min(1, soldTokenAmount / boughtTokenAmount)` |
 | Liquidity drain | 20% | `removedUsd / (addedUsd + removedUsd)` across supported events |
-| Profit concentration | 10% | Top-three share of positive realized PnL, scaled from 35%→100% concentration |
+| Profit concentration | 10% | Top-three share of positive realized PnL, scaled from 35% to 100% concentration |
 | Holder divergence | 5% | Holder decline plus price decline over the observed window |
 
-Bag-share bands are exhaustive:
+Position-share bands are exhaustive:
 
 | Visible depth share | Risk |
 | --- | ---: |
-| ≤ 0.5% | 0 |
-| > 0.5%–2% | 25 |
-| > 2%–5% | 50 |
-| > 5%–10% | 75 |
-| > 10% | 100 |
+| Up to 0.5% | 0 |
+| Above 0.5% to 2% | 25 |
+| Above 2% to 5% | 50 |
+| Above 5% to 10% | 75 |
+| Above 10% | 100 |
 
-If a signal is unavailable, its weight is removed and the remaining weights are re-normalized. A score is `null` only when every signal is unavailable. The ratio in winner sell-through is capped at 100% because values above 100% can be caused by transfers, airdrops, multiple wallets, wash activity, or market-making. The UI therefore says **tokens sold**, never “cash withdrawn.”
+If a signal is unavailable, its weight is removed and the remaining weights are re-normalized. A score is `null` only when every signal is unavailable. Winner sell-through is capped at 100% because values above 100% can be caused by transfers, airdrops, multiple wallets, wash activity, or market-making. The UI therefore says **tokens sold**, never "cash withdrawn."
 
 ### Verdicts
 
 | Score | Confidence | Verdict |
 | --- | --- | --- |
-| 65–100 | Medium or high | High exit exposure |
-| 40–64 | Medium or high | Mixed exit risk |
-| 0–39 | Medium or high | No strong exit signal |
+| 65-100 | Medium or high | High exit risk |
+| 40-64 | Medium or high | Mixed exit risk |
+| 0-39 | Medium or high | No strong exit signal |
 | Any | Low | Not enough data |
 
 Low confidence always forces the gray `insufficient` state. The system does not show a green verdict when the data cannot support one.
 
 ### Confidence
 
-- **Low:** fewer than eight profitable traders, missing bag-share data, or fewer than two available signals.
-- **High:** at least 20 profitable traders, at least 70% with usable buy/sell amounts, plus liquidity and holder history.
+- **Low:** fewer than eight profitable traders, missing position-share data, or fewer than two available signals.
+- **High:** at least 20 profitable traders, at least 70% with usable buy and sell amounts, plus liquidity and holder history.
 - **Medium:** everything between those states.
 
-The wallet report intentionally omits holder history and OHLCV to keep the first read fast, so its token scores are normally capped at medium confidence. The on-demand Autopsy loads those layers and can reach high confidence.
+The wallet report omits holder history and OHLCV to keep the first read fast, so its token scores are normally capped at medium confidence. The on-demand token report loads those layers and can reach high confidence.
 
-Wallet-level Exit Exposure is the value-weighted average of token scores, using only holdings that produced a non-null score. The report also returns the total portfolio value, the value that could be scored, the number of high-risk holdings, and a separate list of unscored assets.
+The wallet-level exit risk score is the value-weighted average of token scores, using only holdings that produced a non-null score. The report also returns total portfolio value, scoreable value, the number of high-risk holdings, and a separate list of unscored assets.
 
 ## Solana Integration
 
-- Address input accepts standard base58 Solana public keys and also supports `?wallet=<address>` deep links.
-- Wallet connection uses the Solana Wallet Adapter with Phantom and Solflare adapters. The adapter supplies a public address only; no message is signed and no transaction is sent.
-- All account reads are public-data reads. The project does not custody assets or request private keys.
-- Native SOL (`11111111111111111111111111111111`) and wrapped SOL (`So111…1112`) are excluded from exit scoring because the top-trader model is not meaningful for those assets.
-- A shared result page never adds the wallet address to the share text. The address is shown truncated inside the report only.
+- Address input accepts standard base58 Solana public keys and supports `?wallet=<address>` deep links.
+- Wallet connection uses the Solana Wallet Adapter with Phantom and Solflare adapters. The adapter supplies a public address only. No message is signed and no transaction is sent.
+- All account reads use public data. The project does not custody assets or request private keys.
+- Native SOL (`11111111111111111111111111111111`) and wrapped SOL (`So11111111111111111111111111111111111111112`) are excluded from exit scoring because the top-trader model is not meaningful for those assets.
+- A shared result never adds the wallet address to the share text. The address is shown truncated inside the report only.
 
 ## API Reference
 
@@ -139,8 +139,8 @@ Wallet-level Exit Exposure is the value-weighted average of token scores, using 
 | `GET /api/health` | Reports whether `COINGECKO_API_KEY` is configured. |
 | `GET /api/wallet/[address]` | Normalized balances, total value, PnL status, evidence, and warnings. |
 | `GET /api/wallet/[address]/exposure` | Full scored wallet report. |
-| `GET /api/token/[address]/exit` | Token-level exit score without the heavier Autopsy collections. |
-| `GET /api/token/[address]/autopsy` | Token score plus price, holders, liquidity events, trades, and trader evidence. |
+| `GET /api/token/[address]/exit` | Token-level exit score without the heavier report collections. |
+| `GET /api/token/[address]/report` | Token score plus price, holders, liquidity events, trades, and trader evidence. |
 
 All routes return JSON and use the Node.js runtime. Invalid addresses return `400`; upstream authentication failures return `502`; CoinGecko rate limits return `429` with a retry hint. Upstream error text is normalized into product error codes.
 
@@ -174,9 +174,9 @@ Open `http://localhost:3000`. The UI renders without the key, but every live wal
 ## Verification
 
 ```bash
-pnpm test     # 13 unit tests across scoring, normalization, and formatting
-pnpm lint     # ESLint / Next lint
-pnpm build    # production build, type check, and route compilation
+pnpm test     # Unit tests for scoring, normalization, and formatting
+pnpm lint     # ESLint and Next.js checks
+pnpm build    # Production build, type check, and route compilation
 ```
 
 The live smoke test used during development was:
@@ -184,10 +184,10 @@ The live smoke test used during development was:
 ```bash
 curl https://coinblind.vercel.app/api/health
 curl 'https://coinblind.vercel.app/api/wallet/<solana-address>/exposure'
-curl 'https://coinblind.vercel.app/api/token/<token-address>/autopsy?name=TOKEN&symbol=TOK&valueUsd=1000'
+curl 'https://coinblind.vercel.app/api/token/<token-address>/report?name=TOKEN&symbol=TOK&valueUsd=1000'
 ```
 
-The verified demo case produced a 77/100 wallet score, with a high-exposure PENGUIN holding at roughly 50% of visible pool depth and 98% winner sell-through. These values are live and will move with the market.
+The verified demo case produced a 77/100 wallet score, with a high-risk PENGUIN holding at roughly 50% of visible pool depth and 98% winner sell-through. These values are live and will move with the market.
 
 ## Deployment
 
@@ -199,38 +199,38 @@ vercel env add COINGECKO_API_KEY production --sensitive
 vercel --prod
 ```
 
-Add the key to the Vercel server environment, not as a public/client variable. The production deployment must have `COINGECKO_API_KEY` configured before the wallet routes will work. The included GitHub Actions workflow runs tests, lint, and a production build on pushes to `main` and pull requests.
+Add the key to the Vercel server environment, not as a public or client variable. The production deployment must have `COINGECKO_API_KEY` configured before the wallet routes will work. The included GitHub Actions workflow runs tests, lint, and a production build on pushes to `main` and pull requests.
 
 ## Repository Layout
 
 ```text
 src/
-  app/                 Next.js App Router pages and API routes
-  components/          Landing, portfolio, autopsy, evidence, and share UI
+  app/                 Next.js App Router pages, icon, and API routes
+  components/          Brand, wallet, portfolio, token report, evidence, and share UI
   lib/
-    server/            Server-only CoinGecko client, normalizers, cache, routes
-    scoring/           Transparent exit-exposure model
+    server/            Server-only CoinGecko client, normalizers, cache, and routes
+    scoring/           Transparent exit risk model
     types/             CoinGecko wire types and product contracts
-    api.ts             Browser-side fetcher and Autopsy URL builder
+    api.ts             Browser-side fetcher and token report URL builder
     format.ts          Display helpers, including precise small-token values
 tests/                 Unit tests for scoring, normalization, and formatting
-docs/screenshots/      Live product screenshots used by this README
+docs/screenshots/      Product screenshots used by this README
 .github/workflows/     CI verification
 ```
 
-## Data Integrity And Limitations
+## Data Integrity and Limitations
 
-- **Visible tracked liquidity is not full market depth.** Bag share uses the sum of reserves from up to five returned pools. It does not model order-book depth or the price impact of a full liquidation.
-- **Top-trader coverage is incomplete.** The endpoint is beta, may omit wallets, and returns a maximum view of the largest profitable traders. The score is evidence of concentration, not a prediction.
-- **Wallet PnL is optional.** If CoinGecko returns no token-level cost basis, the report still scores exit exposure and labels wallet PnL as empty or unavailable.
-- **Balance coverage is bounded.** The wallet balance request uses `per_page=100`; unusual wallets with more returned holdings are outside the first page. The UI states how many holdings were analysed.
-- **Deep scoring is bounded.** Only the eight largest eligible holdings are scored to keep the first request predictable. The unscored list explains every exclusion.
+- **Visible tracked liquidity is not full market depth.** Position share uses the sum of reserves from up to five returned pools. It does not model order-book depth or the price impact of a full liquidation.
+- **Top-trader coverage is incomplete.** The endpoint is beta, may omit wallets, and returns the largest profitable traders. The score is evidence of concentration, not a prediction.
+- **Wallet PnL is optional.** If CoinGecko returns no token-level cost basis, the report still scores exit risk and labels wallet PnL as empty or unavailable.
+- **Balance coverage is bounded.** The wallet balance request uses `per_page=100`; wallets with more returned holdings are outside the first page. The UI states how many holdings were analyzed.
+- **Scoring is bounded.** Only the eight largest eligible holdings are scored to keep the first request predictable. The unscored list explains every exclusion.
 - **Liquidity-event coverage is DEX-specific.** A supported pool is required for the liquidity signal. An unavailable signal is never treated as safe.
-- **Caching and rate limiting are process-local.** The TTL cache and host rate limiter are intentionally lightweight for the hackathon deployment. A horizontally scaled production deployment should replace them with a shared store such as Redis.
+- **Caching and rate limiting are process-local.** The TTL cache and host rate limiter are lightweight for the hackathon deployment. A horizontally scaled production deployment should replace them with a shared store such as Redis.
 - **No claim of executable exit value.** A verdict describes visible exit pressure and crowding, not a guaranteed sale price, slippage estimate, or trading recommendation.
 
 ## Hackathon Notes
 
-This project was built during the Long Tail submission window as a new Consumer Apps entry. It does not include a Blink, transaction flow, or mobile wrapper; the deliberate product boundary is a fast, read-only wallet check with an evidence-rich drill-down. CoinGecko data is attributed in the app footer and on the share card.
+This project was built during the Long Tail submission window as a new Consumer Apps entry. It does not include a Blink, transaction flow, or mobile wrapper. The scope is a fast read-only wallet check with a token-level drill-down. CoinGecko data is attributed in the app footer and on the share card.
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api). Solana wallet access is read-only and public.
