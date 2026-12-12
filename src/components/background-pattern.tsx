@@ -25,6 +25,9 @@ const TILE_TWIST = 0.03;
 const TAU = Math.PI * 2;
 const TILE_STEP = TAU / COLUMNS;
 const RADIUS_RATIO = Math.pow(OUTER_RADIUS / START_RADIUS, 1 / RINGS);
+const FLICKER_MIN = 5;
+const FLICKER_MAX = 10;
+const FLICKER_DURATION = 1800;
 
 function polar(radius: number, angle: number): Point {
   return [CENTER_X + Math.cos(angle) * radius, CENTER_Y + Math.sin(angle) * radius];
@@ -126,8 +129,9 @@ export function BackgroundPattern() {
     let activeTile: PatternTile | null = null;
     let animationFrame = 0;
     let pointerEvent: PointerEvent | null = null;
-    const hiddenTiles = new Map<number, number>();
-    const hideTimers = new Set<number>();
+    let burstTimer = 0;
+    const flickeringTiles = new Set<number>();
+    const flickerTimers = new Set<number>();
 
     function setActiveTile(tile: PatternTile | null) {
       if (activeTile?.index === tile?.index) return;
@@ -153,27 +157,36 @@ export function BackgroundPattern() {
       setActiveTile(null);
     }
 
-    function hideRandomTile() {
-      if (document.visibilityState !== "visible" || hiddenTiles.size >= 8) return;
-      const tile = TILES[Math.floor(Math.random() * TILES.length)];
-      if (hiddenTiles.has(tile.index) || activeTile?.index === tile.index) return;
+    function triggerFlickerBurst() {
+      if (document.visibilityState === "visible") {
+        const count = FLICKER_MIN + Math.floor(Math.random() * (FLICKER_MAX - FLICKER_MIN + 1));
+        const candidates = TILES.filter((tile) => tile.index !== activeTile?.index && !flickeringTiles.has(tile.index));
 
-      const element = elements.get(tile.index);
-      if (!element) return;
-      const duration = 900 + Math.random() * 1300;
-      element.classList.add("is-hidden");
-      hiddenTiles.set(tile.index, duration);
+        for (let current = candidates.length - 1; current > 0; current -= 1) {
+          const random = Math.floor(Math.random() * (current + 1));
+          [candidates[current], candidates[random]] = [candidates[random], candidates[current]];
+        }
 
-      const timer = window.setTimeout(() => {
-        element.classList.remove("is-hidden");
-        hiddenTiles.delete(tile.index);
-        hideTimers.delete(timer);
-      }, duration);
-      hideTimers.add(timer);
+        for (const tile of candidates.slice(0, count)) {
+          const element = elements.get(tile.index);
+          if (!element) continue;
+          element.classList.add("is-flicker");
+          flickeringTiles.add(tile.index);
+
+          const timer = window.setTimeout(() => {
+            element.classList.remove("is-flicker");
+            flickeringTiles.delete(tile.index);
+            flickerTimers.delete(timer);
+          }, FLICKER_DURATION);
+          flickerTimers.add(timer);
+        }
+      }
+
+      burstTimer = window.setTimeout(triggerFlickerBurst, FLICKER_DURATION + 500 + Math.random() * 500);
     }
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hideInterval = reduceMotion ? null : window.setInterval(hideRandomTile, 240);
+    if (!reduceMotion) burstTimer = window.setTimeout(triggerFlickerBurst, 300);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
 
@@ -181,8 +194,8 @@ export function BackgroundPattern() {
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      if (hideInterval) window.clearInterval(hideInterval);
-      hideTimers.forEach((timer) => window.clearTimeout(timer));
+      if (burstTimer) window.clearTimeout(burstTimer);
+      flickerTimers.forEach((timer) => window.clearTimeout(timer));
     };
   }, []);
 

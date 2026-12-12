@@ -20,6 +20,8 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
+        accent: ["var(--font-accent)", "Georgia", "serif"],
       },
       boxShadow: {
         card: "0 1px 0 rgba(11, 13, 12, 0.06), 0 12px 36px rgba(11, 13, 12, 0.06)",

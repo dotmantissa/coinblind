@@ -7,7 +7,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
     <Link href="/" className="group inline-flex items-center gap-3">
       <LogoMark className="size-8 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className={compact ? "text-sm font-semibold tracking-[-0.03em]" : "text-lg font-semibold tracking-[-0.04em]"}>
+        <span className={compact ? "font-display text-sm font-bold tracking-[-0.025em]" : "font-display text-lg font-bold tracking-[-0.035em]"}>
           Coinblind
         </span>
         {!compact && (

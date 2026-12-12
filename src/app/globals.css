@@ -37,14 +37,13 @@ body {
   transition:
     fill 140ms ease,
     fill-opacity 140ms ease,
-    opacity 320ms ease,
-    transform 320ms ease,
+    opacity 180ms ease,
+    transform 180ms ease,
     filter 140ms ease;
 }
 
-.pattern-tile.is-hidden {
-  opacity: 0;
-  transform: scale(0.22);
+.pattern-tile.is-flicker {
+  animation: pattern-flicker 1800ms steps(1, end);
 }
 
 .pattern-tile.is-active {
@@ -52,7 +51,54 @@ body {
   fill-opacity: 1;
   opacity: 1;
   transform: none;
+  animation: none;
   filter: drop-shadow(0 0 5px rgba(185, 255, 66, 0.45));
+}
+
+@keyframes pattern-flicker {
+  0%,
+  100% {
+    fill: var(--ink);
+    fill-opacity: 0.07;
+    opacity: 1;
+  }
+  8% {
+    fill: var(--lime);
+    fill-opacity: 0.5;
+    opacity: 1;
+  }
+  18% {
+    opacity: 0;
+  }
+  30% {
+    fill: var(--ink);
+    fill-opacity: 0.55;
+    opacity: 1;
+  }
+  40% {
+    opacity: 0;
+  }
+  55% {
+    fill: var(--lime);
+    fill-opacity: 0.38;
+    opacity: 1;
+  }
+  65% {
+    opacity: 0;
+  }
+  78% {
+    fill: var(--ink);
+    fill-opacity: 0.28;
+    opacity: 1;
+  }
+  86% {
+    opacity: 0;
+  }
+  94% {
+    fill: var(--ink);
+    fill-opacity: 0.07;
+    opacity: 1;
+  }
 }
 
 ::selection {

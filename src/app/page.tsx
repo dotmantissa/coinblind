@@ -45,7 +45,7 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen">
-      <header className="border-b border-line/80 bg-paper/80 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-paper/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-6">
           <Brand compact={Boolean(address)} />
           <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export default function HomePage() {
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Wallet report</p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Exit risk</h1>
+              <h1 className="mt-1 font-display text-3xl font-extrabold uppercase leading-none tracking-[-0.055em] sm:text-4xl">Exit risk</h1>
             </div>
             <div className="text-right">
               <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Address</p>
@@ -111,8 +111,11 @@ function Landing({ onAddress }: { onAddress: (address: string) => void }) {
             <span className="size-1.5 rounded-full bg-lime" />
             Solana wallet analysis
           </div>
-          <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.065em] sm:text-7xl">
-            See who sold before you did.
+          <h1 className="mt-6 max-w-3xl font-display text-[3.45rem] font-extrabold leading-[0.84] tracking-[-0.065em] sm:text-[6.5rem]">
+            See who sold
+            <span className="mt-1 block">
+              <span className="font-accent text-[1.1em] font-normal italic tracking-[-0.045em]">before</span> you did.
+            </span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg">
             Coinblind checks a Solana wallet for large positions relative to pool depth, heavy selling by profitable wallets, and changes in supported pool liquidity.
@@ -157,7 +160,9 @@ function Landing({ onAddress }: { onAddress: (address: string) => void }) {
         <div className="flex items-end justify-between gap-6">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Scoring inputs</p>
-            <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">What Coinblind measures</h2>
+            <h2 className="mt-2 max-w-xl font-display text-4xl font-extrabold leading-[0.88] tracking-[-0.06em] sm:text-5xl">
+              What Coinblind <span className="font-accent text-[1.06em] font-normal italic tracking-[-0.04em]">measures</span>
+            </h2>
           </div>
           <ShieldCheck className="hidden size-10 text-ink/20 sm:block" />
         </div>
@@ -180,7 +185,7 @@ function Principle({ number, title, body }: { number: string; title: string; bod
   return (
     <div className="border-b border-line py-6 last:border-b-0 md:border-b-0 md:border-r md:px-6 md:first:pl-0 md:last:border-r-0 md:last:pr-0">
       <p className="font-mono text-[10px] text-muted/60">{number}</p>
-      <h3 className="mt-2 text-sm font-semibold">{title}</h3>
+      <h3 className="mt-2 font-display text-lg font-extrabold uppercase leading-none tracking-[-0.035em]">{title}</h3>
       <p className="mt-2 max-w-xs text-xs leading-5 text-muted">{body}</p>
     </div>
   );
@@ -190,7 +195,7 @@ function Measure({ icon, title, body }: { icon: React.ReactNode; title: string; 
   return (
     <div className="rounded-sm border border-line bg-white/60 p-4">
       <span className="flex size-9 items-center justify-center rounded-full bg-lime/30 text-ink">{icon}</span>
-      <h3 className="mt-4 text-sm font-semibold">{title}</h3>
+      <h3 className="mt-4 font-display text-base font-extrabold uppercase leading-tight tracking-[-0.025em]">{title}</h3>
       <p className="mt-2 text-xs leading-5 text-muted">{body}</p>
     </div>
   );
