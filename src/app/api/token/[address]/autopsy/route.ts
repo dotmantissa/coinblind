@@ -50,7 +50,7 @@ export async function GET(request: Request, { params }: { params: { address: str
       priceHistory: data.priceHistory,
       walletPnl: null,
     });
-    return NextResponse.json({ ...data, score, holdingValueUsd, walletPnl: null }, { headers: noStoreHeaders() });
+    return NextResponse.json({ ...data, score, holdingValueUsd }, { headers: noStoreHeaders() });
   } catch (error) {
     return apiError(error, "Could not load the token autopsy.");
   }

@@ -10,6 +10,13 @@ export function PortfolioSummary({ data, onShare }: { data: PortfolioResponse; o
   const exposure = data.exitExposure;
   const exposureLabel = exposure === null ? "—" : `${exposure.toFixed(1)}%`;
   const confidence = VERDICT_META[exposure !== null && exposure >= 65 ? "high" : exposure !== null && exposure >= 40 ? "mixed" : "low"];
+  const pnlLabel = {
+    available: "Wallet PnL attached to scored tokens as cost-basis context.",
+    empty: "Wallet PnL returned no token-level cost basis for this address.",
+    unsupported: "Wallet PnL is not supported for this address; exit scoring continues without it.",
+    error: "Wallet PnL could not be loaded; exit scoring continues without it.",
+    not_requested: "Wallet PnL was not requested.",
+  }[data.pnlStatus];
 
   return (
     <section className="overflow-hidden rounded-sm border border-ink/10 bg-ink text-paper shadow-card">
@@ -54,9 +61,7 @@ export function PortfolioSummary({ data, onShare }: { data: PortfolioResponse; o
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="size-2 rounded-full bg-lime" />
-            <p className="text-xs text-paper/60">
-              {data.pnlStatus === "available" ? "Wallet PnL loaded for cost-basis context." : "Wallet PnL unavailable; exit scoring continues without it."}
-            </p>
+            <p className="text-xs text-paper/60">{pnlLabel}</p>
           </div>
           <div className="flex items-center gap-2">
             <span className={cn("rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]", exposure !== null && exposure >= 65 ? VERDICT_META.high.tone : exposure !== null && exposure >= 40 ? VERDICT_META.mixed.tone : VERDICT_META.low.tone)}>

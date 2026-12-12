@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { Activity, Database, Droplets, SearchX, X } from "lucide-react";
-import type { AutopsyResponse, ScoredHolding } from "@/lib/types/product";
+import { Activity, Database, Droplets, SearchX, Wallet, X } from "lucide-react";
+import type { AutopsyResponse, ScoredHolding, WalletPnlStat } from "@/lib/types/product";
 import { fetcher, tokenAutopsyUrl } from "@/lib/api";
-import { cn, formatCompactUsd, formatPercent } from "@/lib/format";
+import { cn, formatCompactUsd, formatPercent, formatUsd } from "@/lib/format";
 import { VERDICT_META } from "@/lib/verdicts";
 import { ConfidenceBadge } from "@/components/portfolio/confidence-badge";
 import { EvidenceDrawer } from "@/components/portfolio/evidence-drawer";
@@ -105,6 +105,12 @@ export function AutopsyPanel({ holding, onClose }: { holding: ScoredHolding | nu
             <div className="mt-4 space-y-4">
               <CoverageNotice warnings={data.warnings} score={score} />
 
+              {holding.walletPnl && (
+                <Panel title="Your recorded cost basis" icon={<Wallet className="size-3.5" />}>
+                  <CostBasis pnl={holding.walletPnl} />
+                </Panel>
+              )}
+
               <div className="grid gap-4 lg:grid-cols-2">
                 <Panel title="Price and liquidity markers" icon={<Activity className="size-3.5" />}>
                   <PriceChart data={data.priceHistory ?? []} liquidityEvents={data.liquidityEvents} />
@@ -148,6 +154,50 @@ export function AutopsyPanel({ holding, onClose }: { holding: ScoredHolding | nu
       />
     </div>
   );
+}
+
+function CostBasis({ pnl }: { pnl: WalletPnlStat }) {
+  const hasData = [
+    pnl.realizedPnlUsd,
+    pnl.unrealizedPnlUsd,
+    pnl.averageBuyPriceUsd,
+    pnl.averageSellPriceUsd,
+    pnl.totalBuyUsd,
+    pnl.totalSellUsd,
+  ].some((value) => value !== null);
+
+  if (!hasData) {
+    return <p className="text-xs leading-5 text-muted">CoinGecko returned no cost-basis fields for this token.</p>;
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <CostMetric label="Average buy" value={formatPrice(pnl.averageBuyPriceUsd)} />
+        <CostMetric label="Average sell" value={formatPrice(pnl.averageSellPriceUsd)} />
+        <CostMetric label="Realized PnL" value={formatCompactUsd(pnl.realizedPnlUsd)} tone={pnl.realizedPnlUsd} />
+        <CostMetric label="Unrealized PnL" value={formatCompactUsd(pnl.unrealizedPnlUsd)} tone={pnl.unrealizedPnlUsd} />
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <CostMetric label="Buy / sell trades" value={`${pnl.totalBuyCount} / ${pnl.totalSellCount}`} />
+        <CostMetric label="Traded volume" value={`${formatCompactUsd(pnl.totalBuyUsd)} bought`} />
+      </div>
+      <p className="mt-3 text-[10px] leading-4 text-muted">Wallet PnL is supplied by CoinGecko for context only; it does not change the exit-exposure score.</p>
+    </div>
+  );
+}
+
+function CostMetric({ label, value, tone = null }: { label: string; value: string; tone?: number | null }) {
+  return (
+    <div className="rounded-sm border border-line/70 bg-white/55 p-3">
+      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</p>
+      <p className={cn("mt-1 font-mono text-sm", tone === null ? "text-ink" : tone >= 0 ? "text-safe" : "text-danger")}>{value}</p>
+    </div>
+  );
+}
+
+function formatPrice(value: number | null) {
+  return formatUsd(value, value !== null && Math.abs(value) < 1 ? 8 : 2);
 }
 
 function Panel({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {

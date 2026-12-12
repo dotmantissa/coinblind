@@ -1,7 +1,7 @@
 export type Confidence = "high" | "medium" | "low";
 export type Verdict = "high" | "mixed" | "low" | "insufficient";
 export type EvidenceSource = "live" | "cached";
-export type PnlStatus = "available" | "unsupported" | "error" | "not_requested";
+export type PnlStatus = "available" | "empty" | "unsupported" | "error" | "not_requested";
 
 export interface EvidenceMeta {
   endpoint: string;
@@ -170,6 +170,7 @@ export interface TokenExitData {
 
 export interface ScoredHolding extends Holding {
   score: TokenScore;
+  walletPnl: WalletPnlStat | null;
   evidence: EvidenceMeta[];
   warnings: string[];
 }
@@ -198,7 +199,6 @@ export interface PortfolioResponse {
 export interface AutopsyResponse extends TokenExitData {
   score: TokenScore;
   holdingValueUsd: number | null;
-  walletPnl: WalletPnlStat | null;
 }
 
 export interface ApiError {

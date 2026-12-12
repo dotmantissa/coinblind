@@ -37,7 +37,7 @@ export async function GET(request: Request, { params }: { params: { address: str
       holders: null,
       priceHistory: null,
     });
-    return NextResponse.json({ ...data, score, holdingValueUsd, walletPnl: null }, { headers: noStoreHeaders() });
+    return NextResponse.json({ ...data, score, holdingValueUsd }, { headers: noStoreHeaders() });
   } catch (error) {
     return apiError(error, "Could not load token exit data.");
   }

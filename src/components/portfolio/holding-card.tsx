@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, ChevronRight, Database, ShieldAlert } from "lucide-react";
 import type { ScoredHolding } from "@/lib/types/product";
-import { cn, formatCompactUsd, formatPercent } from "@/lib/format";
+import { cn, formatCompactUsd } from "@/lib/format";
 import { VERDICT_META } from "@/lib/verdicts";
 import { ConfidenceBadge } from "@/components/portfolio/confidence-badge";
 

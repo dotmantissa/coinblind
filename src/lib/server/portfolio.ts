@@ -56,6 +56,7 @@ export async function buildPortfolioExposure(address: string): Promise<Portfolio
       return {
         ...holding,
         score,
+        walletPnl,
         evidence: data.evidence,
         warnings: data.warnings,
       } satisfies ScoredHolding;
@@ -73,6 +74,7 @@ export async function buildPortfolioExposure(address: string): Promise<Portfolio
       return {
         ...holding,
         score,
+        walletPnl,
         evidence: [],
         warnings: ["Token data could not be loaded."],
       } satisfies ScoredHolding;
@@ -88,7 +90,7 @@ export async function buildPortfolioExposure(address: string): Promise<Portfolio
   const exitExposure = weightedValue > 0 ? Math.round((weightedScore / weightedValue) * 10) / 10 : null;
   const scores: TokenScore[] = scored.map((holding) => holding.score);
   const confidence = aggregateConfidence(scores);
-  const scoredValueUsd = scored.reduce((sum, holding) => sum + (holding.valueUsd ?? 0), 0);
+  const scoredValueUsd = scoredWithValue.reduce((sum, holding) => sum + (holding.valueUsd ?? 0), 0);
 
   const unscored: UnscoredHolding[] = [];
   for (const holding of portfolio.holdings) {

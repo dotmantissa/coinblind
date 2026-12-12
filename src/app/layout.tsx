@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   title: "Exit Liquidity — Solana wallet exit exposure",
   description:
     "See whether your Solana holdings are exposed to tokens whose top profitable wallets have already sold and whose pools may be too thin to exit.",
-  metadataBase: new URL("https://coinblind.vercel.app"),
   openGraph: {
     title: "Exit Liquidity",
     description:

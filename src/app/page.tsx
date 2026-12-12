@@ -21,7 +21,7 @@ import { PortfolioView } from "@/components/portfolio/portfolio-view";
 import { AutopsyPanel } from "@/components/autopsy/autopsy-panel";
 import { ShareCard } from "@/components/share/share-card";
 
-const SAMPLE_WALLET = "9PHm2cYU8DhwBrbRsqqAjhW9uXVrNR1RaLsvo9oGVeaq";
+const SAMPLE_WALLET = "HLneoeGwK8guET3bqt7PbdidbnNYTMj7n3S6Bb6juez7";
 
 export default function HomePage() {
   const [address, setAddress] = useState<string | null>(null);
@@ -120,7 +120,7 @@ function Landing({ onAddress }: { onAddress: (address: string) => void }) {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button onClick={() => onAddress(SAMPLE_WALLET)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white/70 px-4 text-xs font-semibold text-ink transition hover:border-ink/25 hover:bg-white">
               <Sparkles className="size-3.5" />
-              Try a public sample wallet
+              Try a high-exposure sample
             </button>
             <span className="text-[11px] text-muted">No signature. No transaction. No custody.</span>
           </div>

@@ -40,8 +40,13 @@ export async function getWalletPortfolio(address: string): Promise<WalletPortfol
 
   if (pnlResult.status === "fulfilled") {
     pnlByToken = normalizeWalletPnl(pnlResult.value.data);
-    pnlStatus = "available";
     evidence.push(pnlResult.value.evidence);
+    if (pnlByToken.size > 0) {
+      pnlStatus = "available";
+    } else {
+      pnlStatus = "empty";
+      warnings.push("Wallet PnL returned no token-level cost basis for this address.");
+    }
   } else {
     pnlStatus = pnlResult.reason instanceof CoinGeckoError ? "unsupported" : "error";
     warnings.push("Wallet PnL is unavailable for this address; exit scoring continues without cost-basis data.");
