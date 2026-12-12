@@ -16,6 +16,16 @@ export function formatUsd(value: number | null | undefined, maximumFractionDigit
 
 export function formatCompactUsd(value: number | null | undefined) {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  const absolute = Math.abs(value);
+  if (absolute > 0 && absolute < 0.000001) return value < 0 ? "> -$0.000001" : "<$0.000001";
+  if (absolute > 0 && absolute < 0.01) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 4,
+      maximumFractionDigits: 6,
+    }).format(value);
+  }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
