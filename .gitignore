@@ -1,0 +1,7 @@
+/TASKS.md
+node_modules/
+.next/
+coverage/
+.env
+.env.*
+!.env.example
