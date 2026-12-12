@@ -214,6 +214,7 @@ src/
     api.ts             Browser-side fetcher and token report URL builder
     format.ts          Display helpers, including precise small-token values
 tests/                 Unit tests for scoring, normalization, and formatting
+public/                Transparent SVG brand and background assets
 docs/screenshots/      Product screenshots used by this README
 .github/workflows/     CI verification
 ```
