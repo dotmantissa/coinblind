@@ -2,6 +2,7 @@
 node_modules/
 .next/
 coverage/
+.vitest/
 .env
 .env.*
 !.env.example
